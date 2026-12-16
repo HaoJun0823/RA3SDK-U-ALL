@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AssetDeclaration xmlns="uri:ea.com:eala:asset">
+  <Tags/>
+  <Includes><Include type="all" source="DATA:GlobalData/GlobalDefines.xml"/></Includes>
+  <DynamicsSettings id="Settings_Dynamics" MaximumContacts="2304"/>
+</AssetDeclaration>

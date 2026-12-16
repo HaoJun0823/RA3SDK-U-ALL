@@ -1,0 +1,6 @@
+@echo off
+setlocal
+if not defined CY_EP1_DIR exit /b 1
+pushd "%CY_EP1_DIR%" || exit /b 1
+start "" /wait "Data\ra3ep1_1.0.game" -win -log -config "%CY_EP1_DIR%\RA3EP1_english_1.0.SkuDef" -modconfig "%~dp0@MOD@_1.0.skudef"
+popd

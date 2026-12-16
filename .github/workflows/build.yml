@@ -1,0 +1,23 @@
+name: Windows preview
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build x86 runtime and exercise three local endpoints
+        shell: cmd
+        run: build.cmd
+      - name: Run source and packaging checks
+        run: python -B tools/check.py
+      - name: Package preview
+        run: python -B tools/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Alpha16
+          path: dist/*.zip
