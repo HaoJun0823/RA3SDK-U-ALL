@@ -37,7 +37,10 @@ struct Lobby {
     RoomChat chat{};
     uint32_t lobbyMembers[3]{},lobbyRx[3]{},lobbyAck[3]{};
     bool haveAudience()const{
-        if(ready())return lobbyMembers[(role+1)%3]||lobbyMembers[(role+2)%3];
+        if(ready()){
+            for(unsigned i=0;i<seats;i++)if(i!=role&&lobbyMembers[i])return true;
+            return false;
+        }
         return (hosting||joined)&&serverId;
     }
     uint32_t chatTarget(unsigned i)const{
@@ -104,7 +107,7 @@ struct Lobby {
     void toggleReady(){
         if(!applied||!full()||inMatch||!enoughPlaces()||!version||request!=accepted[role])return;
         readyBits^=1u<<role;flags();lastSend=0;
-        if(hosting&&!localReady)resetRound();
+        if(!localReady)resetRound();
         dirty|=Players;transmit();
     }
     bool open(uint32_t ip,unsigned port,uint32_t,uint32_t token,unsigned count=3,const uint32_t* hosts=nullptr){
@@ -249,6 +252,20 @@ struct Lobby {
             if(!m[7])resetRound();
         }
     }
+    // Room traffic carries a destination and a session ID. Presence in the
+    // public lobby must never renew a room after its exit datagram was lost.
+    void expire(ULONGLONG now){
+        for(unsigned i=0;i<seats;i++)if(i!=role){
+            if(ids[i]&&(hosting||!i||inMatch)&&!pending&&heard[i]&&now>=heard[i]&&
+               now-heard[i]>(inMatch?120000u:6500u))leave(i);
+            if(seen[i]&&now>=heard[i]&&now-heard[i]>6000&&!ids[i]){
+                seen[i]=lobbyMembers[i]=0;
+                if(!i)advertised=false;
+                dirty|=Players|Games;
+            }
+        }
+        if(pending&&now>=joinTime&&now-joinTime>6000)leave(0);
+    }
     void leave(unsigned i){
         if(!ids[i])return;
         bool terminal=inMatch||i==0;
@@ -263,7 +280,7 @@ struct Lobby {
             for(auto& v:rx)v=0;
             serial=0;invalidate();dirty|=Lost|Left|Changed|Games;
         }else if(hosting){changedRoster(i,0);dirty|=Lost|Left;}
-        seen[i]=0;
+        seen[i]=lobbyMembers[i]=0;
     }
     void advance(ULONGLONG now){
         if(inMatch||finished||!full()||!applied||readyBits!=mask()||!enoughPlaces())return;
@@ -346,7 +363,7 @@ struct Lobby {
                     lobbyMembers[i]=audience;lobbyRx[i]=0;lobbyAck[i]=chat.sent;chat.retry=0;
                 }
                 if(seen[i]!=m[2]){seen[i]=m[2];dirty|=Players|Games;}
-                if(!ids[i]||ids[i]==m[2])heard[i]=now;
+                if(!ids[i])heard[i]=now;
                 if(!i&&op=='P'&&advertised){advertised=false;dirty|=Games;}
                 if(!i&&op=='H'&&!advertised){advertised=true;dirty|=Games;}
                 continue;
@@ -365,15 +382,9 @@ struct Lobby {
             if(i&&op=='C'&&n==12)client(i,m,now);
             if(op=='M'||op=='Y')chatPacket(i,m,n);
         }
+        expire(now);
         peers.clear();
-        for(unsigned i=0;i<seats;i++)if(i!=role){
-            if(ids[i]&&(hosting||!i||inMatch)&&!pending&&heard[i]&&now-heard[i]>(inMatch?120000u:6500u))leave(i);
-            if(seen[i]&&now-heard[i]>6000&&!ids[i]){
-                seen[i]=lobbyMembers[i]=0;if(!i)advertised=false;dirty|=Players|Games;
-            }
-            if(seen[i])peers.push_back(i);
-        }
-        if(pending&&now-joinTime>6000)leave(0);
+        for(unsigned i=0;i<seats;i++)if(i!=role&&seen[i])peers.push_back(i);
         advance(now);sendTurns(now);
         unsigned result=dirty;dirty=0;return result;
     }

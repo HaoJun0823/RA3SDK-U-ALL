@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Generate only the six known UI archives and stage the three local test folders."""
+"""Build the base UI, the optional Versus overlay and isolated runtime directories."""
 import argparse
 import hashlib
 import os
@@ -73,6 +73,10 @@ def main():
         for name, value in sums.items():
             if digest(Path(tmp)/name).upper() != value:
                 sys.exit('UI hash mismatch for '+name+'. Check both game versions and languages.')
+        subprocess.run([sys.executable,'-B',str(root/'tools/versus.py'),tmp],env=env,check=True)
+        sums['CYVersus.big']=digest(Path(tmp)/'CYVersus.big').upper()
+        if sums['CYVersus.big']!='9EC7DB030077BBA4BC5FD96D62919ACF741270E7A7321BB8F2BE07D941962B2E':
+            sys.exit('Unexpected Versus menu. Check the installed EP1 data.')
         for name in sums:
             (Path(tmp)/name).replace(assets/name)
     for name in ('CYPair.asi','winmm.dll'):
@@ -97,7 +101,14 @@ def main():
         data=out/('Pair'+slot)/'Data'
         if digest(data/'winmm.dll') != loader or digest(data/'CYPair.asi')!=digest(assets/'CYPair.asi'):
             raise RuntimeError('Staged plugin or loader differs')
-    print('PASS Alpha19 local UI, solo and two/three-seat launchers')
+    for slot in 'AB':
+        check=subprocess.run([str(out/f'EP1-{slot}.exe'),'--duo','--versus','--check'],capture_output=True,timeout=40)
+        assert check.returncode==0 and b'Mode Versus' in check.stdout,check.stderr
+        keys=[Path(l[8:]).name for l in (out/('Pair'+slot)/'CYPair.SkuDef').read_text('ascii').splitlines() if l.startswith('add-big ')]
+        assert keys[:5]==['CYVersus.big','CYSettings112.big','CYEnglish.big','CYSetup112.big','CYLobby112.big']
+        assert not set(keys)&{'CYRouter.big','CYLan.big','ClassicUI.big'}
+    print('PASS isolated Versus menu without legacy redirects')
+    print('PASS Alpha19.1 local UI, solo and two/three-seat launchers')
 
 
 if __name__ == '__main__':

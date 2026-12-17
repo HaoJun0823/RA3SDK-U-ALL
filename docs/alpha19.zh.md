@@ -31,3 +31,11 @@ Alpha16 将起义的 Skirmish 按钮改接到局域网大厅。早期 Classic �
 本机回环测试覆盖双端与三端，每种配置各 650 个回合，并检查取消准备、地图加载、主机退出、双人房拒绝第三席位。三端测试还覆盖丢包和开局前重新加入。多台实体电脑之间的完整游戏对局仍需实测。
 
 遇到问题时对比各端 out/Logs 中的 LAN_SEATS、LOCAL_SLOT、LAN_BIND_FAILED、COUNTDOWN_ZERO、ENGINE_SETUP_REJECTED、LOAD_BOTH_CONFIRMED 和 LOGIC_PAIRED_FRAME。每行末尾的值为十六进制。对局中掉线后需要退出并重新建房。分享日志前请删除私人路径和玩家信息。
+
+## Alpha19.1 可选起义菜单
+
+Start-Versus.cmd 打开一个主机窗口，Versus-AB.cmd 在本机双开。选择 Versus → Skirmish 测试单人设置，选择 Versus → Network 进入局域网大厅。原版单人入口 Start-Solo.cmd 仍使用没有插件的独立目录。
+
+生成器保留起义原版主界面，复用设置菜单的双选项处理方式。保留单人和挑战页面的原始编号，单独注册联机大厅与房间。启动器载入 CYVersus.big 时排除旧的 CYLan.big 与 CYRouter.big。已静态核对三档画质下的按钮文字、分支和页面注册。日志中的 NATIVE_SETUP_QUERY 与 NATIVE_LOAD_PASS 用于追踪原生设置与地图加载，lan_ready 与 ROOM_ENTER_HOST 用于追踪联机大厅与建房。实机操作仍待确认。
+
+大厅广播不再延长房间寿命。主机异常退出且退房消息丢失时，客户机在连续 6.5 秒未收到有效房间消息后清理房间。取消准备会立即停止本机倒计时。

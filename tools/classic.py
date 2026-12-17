@@ -98,7 +98,7 @@ def career_stats(a,c,root):
     reg_item=add(a,word(1)+word(reg))
     return word(init_item)+word(reg_item)
 
-def extend_router(files,k):
+def extend_router(files,k,network_only=False):
     raw=files[k]
     mk=k[:-4]+b'.manifest'
     m=bytearray(files[mk])
@@ -108,14 +108,15 @@ def extend_router(files,k):
     c=bytearray(raw[20+x:20+x+u(raw,16+x)])
     assert a.startswith(b'Apt Data:74') and c.startswith(b'Apt constant file')
     root=u(c,20)
-    extra=career_stats(a,c,root)
+    extra=b"" if network_only else career_stats(a,c,root)
     frame=u(a,root+12)
     items=u(a,frame+4)
     n=u(a,frame)
     # Reuse EP1's SCREEN assignments verbatim, changing only local constant indices.
     example=bytes.fromhex('71af22a35f01a360014f')
     assert a.count(example)==1 and b'FEM_LAN_LOBBY\0' in c and b'FEM_LAN_SETUP\0' in c
-    strings=[s.encode('ascii') for name,path in ROUTES.items() for s in (name,'screens/'+path)]
+    routes={k:v for k,v in ROUTES.items() if not network_only or k.startswith('FEM_LAN_')}
+    strings=[s.encode('ascii') for name,path in routes.items() for s in (name,'screens/'+path)]
     count=u(c,24)
     end=32+count*8
     c[end:end]=bytes(8*len(strings))
@@ -153,11 +154,11 @@ def extend_router(files,k):
     addition=bytearray()
     for j in range(0,len(strings),2):
         addition.extend(example[:4]+struct.pack('<H',oldcount+j)+example[6:7]+struct.pack('<H',oldcount+j+1)+example[-1:])
-    assert len(addition)==60 and not len(addition)%4
+    assert len(addition)==(20 if network_only else 60) and not len(addition)%4
     ops[at:at]=addition
     setu(a,action+4,add(a,ops))
     newitems=add(a,a[items:items+n*4]+extra)
-    setu(a,frame,n+2)
+    setu(a,frame,n+len(extra)//4)
     setu(a,frame+4,newitems)
     b1=block(raw[8:],a)
     b2=block(raw[8+x:],c)

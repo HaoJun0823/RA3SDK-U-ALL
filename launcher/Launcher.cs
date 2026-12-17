@@ -107,6 +107,8 @@ class Launcher {
     static int Run(string[] args){
         bool classic=args.Contains("--classic");
         bool solo=args.Contains("--solo")||(args.Length==0&&Number==1);
+        bool versus=args.Contains("--versus");
+        Need(!versus||(!classic&&!solo),"Versus needs a separate menu profile.");
         bool remote=args.Contains("--lan");
         Need(!solo||(!classic&&!remote&&!args.Contains("--duo")),"Solo uses the stock EP1 menu.");
         Need(!remote||!args.Contains("--duo"),"LAN.txt selects the LAN player count.");
@@ -153,9 +155,10 @@ class Launcher {
         Directory.CreateDirectory(Logs);
         using(var guard=new FileStream(Path.Combine(Work,"launcher.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None)){
             Log=Path.Combine(Logs,Slot+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".txt");
-            Record("Chiyou Alpha19 "+Slot);
+            Record("Chiyou Alpha19.1 "+Slot);
             string[] tags={"CYSettings112","CYEnglish","CYRouter","CYSetup112","CYLobby112","CYLan"};
             if(classic)tags=new[]{"CYSettings112","CYEnglish","CYSetup112","CYLobby112"};
+            if(versus)tags=new[]{"CYVersus","CYSettings112","CYEnglish","CYSetup112","CYLobby112"};
             if(solo)tags=new string[0];
             var sums=File.ReadAllLines(Path.Combine(Home,"bundle.sha256")).ToDictionary(x=>x.Substring(66),x=>x.Substring(0,64));
             foreach(var name in tags.Select(t=>t+".big").Concat(new[]{"CYPair.asi","winmm.dll"}))
@@ -225,7 +228,7 @@ class Launcher {
             Record("Game cwd "+start.WorkingDirectory+"; verified cursors "+cursorFiles.Length);
             start.UseShellExecute=false;
             start.Arguments="-win -xres 800 -yres 600 -xpos "+(Number==1?10:Number==2?840:420)+" -ypos "+(Number==3?340:40)+" -log -config \""+cfg+"\"";
-            if(remote||solo)start.Arguments="-win -xres 1024 -yres 768 -xpos 10 -ypos 40 -log -config \""+cfg+"\"";
+            if(remote||solo||(versus&&!args.Contains("--local")))start.Arguments="-win -xres 1024 -yres 768 -xpos 10 -ypos 40 -log -config \""+cfg+"\"";
             if(desktop){
                 try{SetProcessDPIAware();}catch(EntryPointNotFoundException){}
                 var area=System.Windows.Forms.Screen.PrimaryScreen.Bounds;
@@ -254,7 +257,7 @@ class Launcher {
             start.EnvironmentVariables["CY_FPS"]=fps;
             start.EnvironmentVariables["CY_PRESENT"]=args.Contains("--present")?"1":"0";
             Record("Display desktop="+desktop+" ui1080="+ui+" fps="+fps);
-            Record("Mode "+(classic?"classic":"EP1")+" "+start.Arguments);
+            Record("Mode "+(versus?"Versus":classic?"classic":"EP1")+" "+start.Arguments);
             start.EnvironmentVariables["CY_EP1_LAN_TEST"]=solo?"off":"alpha19";
             start.EnvironmentVariables["CY_SEATS"]=seats.ToString();
             for(int i=0;i<3;i++)start.EnvironmentVariables["CY_IPV4_"+(char)('A'+i)]=hosts!=null&&i<seats?hosts[i]:"";
@@ -266,7 +269,7 @@ class Launcher {
             Record("PASS checks: "+(output.Count-2)+" packages; slot "+Slot);
             if(args.Contains("--pair-check"))Probe();
             if(check)return 0;
-            Record(solo?"Click Skirmish for stock single player.":classic?"Versus > Network for LAN.":"Click Skirmish to enter LAN. A creates, guests join. Seats: "+seats);
+            Record(solo?"Click Skirmish for stock single player.":versus?"Versus > Skirmish for solo, Network for LAN.":classic?"Versus > Network for LAN.":"Click Skirmish to enter LAN. A creates, guests join. Seats: "+seats);
             Record("Ctrl+Shift+F12 minimizes this instance.");
             if(!solo)Record("Event log: "+nativeLog);
             using(var game=Process.Start(start)){

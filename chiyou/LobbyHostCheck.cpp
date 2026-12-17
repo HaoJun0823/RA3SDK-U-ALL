@@ -227,7 +227,7 @@ int main(){
     a.applied=b.applied=true;
     b.toggleReady();spin();a.toggleReady();spin();
     assert(a.deadline&&b.deadline);
-    b.toggleReady();spin(80);
+    b.toggleReady();assert(!b.deadline);spin(80);
     assert(!a.deadline&&!b.deadline);
     b.toggleReady();spin(80);
     assert(a.deadline&&b.deadline);
@@ -284,4 +284,20 @@ int main(){
     }
     a.close();spin();assert(!b.inMatch);b.close();c.close();
     puts("PASS two seats on separate loopback IPs, incompatible C rejected, load, 650 turns and host exit");
+    // Force the host to disappear without sending X. A lobby presence beacon
+    // from the same process must not extend the old room's countdown.
+    assert(a.open(cy::Lobby::address(0),41876,0,401,2,hosts));
+    assert(b.open(cy::Lobby::address(1),41876,0,402,2,hosts));
+    assert(a.create());spin(85);assert(b.join(0));spin(80);
+    a.applied=b.applied=true;
+    b.toggleReady();spin(40);a.toggleReady();spin(40);
+    assert(a.deadline&&b.deadline);
+    auto last=b.heard[0];
+    a.simple(1,'P',0);Sleep(5);b.poll();
+    assert(b.heard[0]==last);
+    b.expire(last+6501);
+    assert(!b.joined&&!b.deadline&&!b.localReady&&!b.advertised&&!b.haveAudience());
+    assert((b.dirty&cy::Lobby::HostLeft)&&(b.dirty&cy::Lobby::Cancelled));
+    a.close();b.close();
+    puts("PASS missing host exit, stale presence, countdown cleanup and lobby audience reset");
 }

@@ -226,7 +226,13 @@ template<class T>T original(void* self){
 void __fastcall gameQuery(void* self,void*,uint32_t id,const char* name,void* args,void* result){
     auto call=original<Query>(self);if(!call)return;
     auto data=static_cast<Byte*>(ptr(self,8));
-    if(!room()||updating||!result||!name||!data){call(self,id,name,args,result);return;}
+    if(!room()||updating||!result||!name||!data){
+        if(id==0x09315f33&&!room()&&!updating&&data){
+            static void* last=nullptr;
+            if(last!=data){last=data;logEvent("NATIVE_SETUP_QUERY",id);}
+        }
+        call(self,id,name,args,result);return;
+    }
     Busy busy;
     bool was=lobby.applied;
     lobby.applied=project(data);

@@ -31,3 +31,11 @@ Each seat has an engine-local address independent of the network adapter. The ro
 The host harness tests two and three endpoints, 650 turns per configuration, readiness cancellation, map loading, host exit and a third seat rejected from a two-player game. The three-player run also exercises packet loss and rejoining before launch. These are local loopback tests. Gameplay across multiple physical PCs remains unverified.
 
 For problems compare out/Logs on all PCs. Check LAN_SEATS, LOCAL_SLOT, LAN_BIND_FAILED, COUNTDOWN_ZERO, ENGINE_SETUP_REJECTED, LOAD_BOTH_CONFIRMED and LOGIC_PAIRED_FRAME. The final value on each event line is hexadecimal. If a player drops during a match, exit and recreate the room. Remove private paths and player information before sharing logs.
+
+## Alpha19.1 optional Uprising menu
+
+Start-Versus.cmd opens one host window. Versus-AB.cmd opens two windows on this PC. Select Versus → Skirmish to test the native single-player setup, or Versus → Network for the lobby. The dedicated Start-Solo.cmd continues to use a separate folder without plugins.
+
+The generator keeps the original Uprising menu and adapts its two-item Options dispatch for the Versus dropdown. It preserves the stock skirmish and challenge routes and registers LAN lobby and setup separately. The launcher mounts CYVersus.big without the conflicting CYLan.big and CYRouter.big. Three quality variants have static checks for labels, branch targets and route registration. NATIVE_SETUP_QUERY and NATIVE_LOAD_PASS distinguish native setup and map load from lan_ready and ROOM_ENTER_HOST in the logs. Live verification remains pending.
+
+A presence announcement no longer refreshes the timeout for an existing room. A client that misses the host exit packet can expire its room after 6.5 seconds without valid room traffic. Cancelling readiness also stops the local countdown.

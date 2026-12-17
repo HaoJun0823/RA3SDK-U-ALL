@@ -2,7 +2,9 @@
 // Called after EP1's final map setup pass, before its loading UI is released.
 bool __cdecl waitForBothMaps(){
     bool original=fn<bool(__cdecl*)()>(0x64b6a0)();
-    if(!matchLink.active||!lobby.inMatch||!matchLink.localPublished||!lobby.paired())return original;
+    if(!matchLink.active||!lobby.inMatch||!matchLink.localPublished||!lobby.paired()){
+        logEvent("NATIVE_LOAD_PASS",original);return original;
+    }
     if(GetCurrentThreadId()!=matchThread){
         logEvent("LOAD_THREAD_DIFFERENT",GetCurrentThreadId());
         return original;
