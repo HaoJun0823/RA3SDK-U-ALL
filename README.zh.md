@@ -1,24 +1,29 @@
 # RA3SDK-U-ALL
 
-[English](README.md) · [Alpha16 公开预览](https://github.com/HaoJun0823/RA3SDK-U-ALL/releases/tag/alpha16) · [中文文档](docs/README.zh.md)
+[English](README.md) · [下载 Alpha19](https://github.com/HaoJun0823/RA3SDK-U-ALL/releases/tag/alpha19) · [中文文档](docs/README.zh.md)
 
-本项目面向《红色警戒 3 起义时刻》的模组作者与联机测试者。**九黎**提供 SDK 编译工具，**蚩尤**负责游戏运行时扩展。Alpha16 支持在**同一台 Windows 电脑**上运行一个主机和两个客户端，供公开测试。
+**Alpha19** 是《红色警戒 3 起义时刻》的 Windows 公开预览版。可单人对战电脑，也能测试双人或三人房间。九黎提供模组工具，蚩尤负责联机运行时。早期工具与研究资料保留在独立仓库 [HaoJun0823/RA3SDK-U](https://github.com/HaoJun0823/RA3SDK-U)。
 
-早期的工具和部分研究资料仍保存在 [HaoJun0823/RA3SDK-U](https://github.com/HaoJun0823/RA3SDK-U)。原仓库继续独立保留。
+## 开始游戏
 
-## 试玩一局
+1. 安装英文版《红色警戒 3》1.12 和《起义时刻》1.0，以及能在命令行通过 `python` 运行的 Python 3.10 或更高版本。
+2. 在[发布页](https://github.com/HaoJun0823/RA3SDK-U-ALL/releases/tag/alpha19)下载 **RA3SDK-U-ALL-Alpha19.zip**，解压到新的可写英文路径，例如 `C:\RA3U`。
+3. 运行 `prepare.cmd`，依次输入两款游戏的安装根目录。程序会从本机生成资源并校验游戏副本。准备后的目录包含游戏文件，请留在本机。
+4. 打开 **out** 文件夹，按下表选择入口。切换模式前请退出正在运行的游戏。
 
-1. 安装英文版《红色警戒 3》1.12 和《起义时刻》1.0。安装 Python 3.10 或更高版本，确保命令行能运行 `python`。
-2. 在[预览发布页](https://github.com/HaoJun0823/RA3SDK-U-ALL/releases/tag/alpha16)下载 **RA3SDK-U-ALL-Alpha16.zip**，解压到可写的短英文路径，如 `C:\RA3U`。
-3. 运行 `prepare.cmd`，根据提示依次输入两款游戏的安装根目录。准备程序会读取本机游戏文件，原安装保持不变。
-4. 运行 `out\Start-ABC.cmd`。三个窗口分别点击 **Skirmish**。A 创建比赛，选择至少有三个出生点的地图。B、C 加入并准备，最后由 A 开始。
+| 入口 | 用法 |
+| --- | --- |
+| Start-Solo.cmd | 点击 Skirmish，选择电脑对手并开始。使用起义原版程序和界面，独立目录中没有联机插件。 |
+| Start-AB.cmd | 本机双开。A 建房，B 加入，两人即可准备开局。 |
+| Start-ABC.cmd | 本机三开。A 建房，B 和 C 加入，地图至少需要三个出生点。 |
+| LAN-A.cmd、LAN-B.cmd、LAN-C.cmd | 实验性跨电脑局域网。各电脑配置相同的 LAN.txt，每台选一个席位。详见[联机指南](docs/alpha19.zh.md)。 |
 
-请保持三个窗口可见。本版需要三端全部在线，暂不支持跨电脑对战、地图下载或互联网匹配。遇到问题可查阅[测试与排错](docs/testing.zh.md)。
+**用联机脚本启动时，Skirmish 会进入局域网大厅。** A 创建房间并选择地图，其他玩家加入并准备，最后由 A 开启倒计时。房间需要配置的真人席位全部到齐。请保持各窗口可见。暂不支持互联网匹配、地图下载和联机电脑席位。
 
-## 制作模组或参与开发
+双端和三端均通过本机传输测试，跨电脑实战仍需验证。预览版使用普通窗口和原始帧率。[显示研究资料](docs/display.zh.md)单独保留。
 
-可以从[九黎示例](docs/sdk.zh.md)开始，或[从源码构建蚩尤](docs/build.zh.md)。[运行时说明](docs/runtime.zh.md)介绍房间状态如何传入游戏逻辑。预览包附带对应源码。游戏和 EA 编译器需自行准备。
+## 开发与许可
 
-## 许可
+[从源码构建](docs/build.zh.md) · [九黎 SDK 示例](docs/sdk.zh.md) · [运行时设计](docs/runtime.zh.md) · [Alpha19 改动与测试](docs/alpha19.zh.md)
 
-项目代码采用 [GNU GPL 第 3 版](LICENSE)，仅限该版本。随附的 Ultimate ASI Loader 保留上游 [MIT 许可](third_party/ual/LICENSE)。各组件来源见[组件清单](docs/components.zh.md)。本项目为独立社区项目，与 Electronic Arts 无隶属关系。
+项目代码采用 [GNU GPL 第 3 版](LICENSE)，仅限该版本。Ultimate ASI Loader 保留[上游 MIT 许可](third_party/ual/LICENSE)。详见[组件来源](docs/components.zh.md)。本项目由社区独立开发，游戏与 EA 编译器需自行准备。

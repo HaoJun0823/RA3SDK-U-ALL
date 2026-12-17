@@ -68,9 +68,9 @@ struct Codec {
     }
     template<class Inputs,class Factory>
     static bool mergePeers(OrderList& list,unsigned role,const Inputs& row,const uint32_t* ids,
-            unsigned header,Factory& game,unsigned& count,void (*log)(const char*,unsigned)){
-        if(role>=3)return false;
-        for(unsigned i=0;i<3;++i){
+            unsigned header,Factory& game,unsigned& count,void (*log)(const char*,unsigned),unsigned seats=3){
+        if(seats<2||seats>3||role>=seats)return false;
+        for(unsigned i=0;i<seats;++i){
             const auto& side=row.players[i];
             if(side.count<header||side.count>OrderBatch::Limit||
                !OrderBatch::visit(side.words+header,side.count-header,[](unsigned,unsigned,const uint32_t*){return true;}))return false;
@@ -80,7 +80,7 @@ struct Codec {
             const auto& side=row.players[i];
             if(!merge(list,true,side.words+header,side.count-header,ids[i],game,count,log))return false;
         }
-        for(unsigned i=role+1;i<3;++i){
+        for(unsigned i=role+1;i<seats;++i){
             const auto& side=row.players[i];
             if(!merge(list,false,side.words+header,side.count-header,ids[i],game,count,log))return false;
         }

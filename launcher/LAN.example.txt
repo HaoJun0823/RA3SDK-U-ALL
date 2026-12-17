@@ -1,0 +1,5 @@
+# Use the same two or three addresses in out/LAN.txt on every PC.
+# First line is A (host), then B, optionally C. Replace the examples.
+192.168.1.20
+192.168.1.21
+# 192.168.1.22

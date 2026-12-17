@@ -10,12 +10,12 @@ struct FrameAudit {
         for(unsigned i=0;i<4;i++){h^=uint8_t(v>>(8*i));h*=16777619u;}
         return h;
     }
-    bool readback(GameOrder* node,const uint32_t* ids,uint32_t number){
+    bool readback(GameOrder* node,const uint32_t* ids,uint32_t number,unsigned seats=3){
         unsigned visited=0;
         uint32_t h=add(transcript,number);
         for(;node;node=node->next){
             if(++visited>2048)return false;
-            if(!OrderBatch::eligible(node->op)||(node->player!=ids[0]&&node->player!=ids[1]&&node->player!=ids[2]))continue;
+            if(!OrderBatch::eligible(node->op)||(node->player!=ids[0]&&node->player!=ids[1]&&(seats==2||node->player!=ids[2])))continue;
             if(node->count>node->capacity||node->count>OrderBatch::MaxArgs||(node->count&&!node->args))return false;
             h=add(add(add(h,node->player),node->op),node->count);
             for(unsigned i=0;i<node->count;i++){

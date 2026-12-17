@@ -97,3 +97,30 @@ launch=Path("NativeLaunch.inl").read_text(encoding="utf-8-sig")
 assert "readNativeSetup(data,snapshot)" in ctrl and "readNativeSetup(data,actual)" in launch
 assert "cy::readAllSeats(" in ctrl and "finalDigest!=lobby.round.check" in launch
 print("PASS preflight and final start use shared readback")
+
+assert b[0x204fe3:0x204fe9]==bytes.fromhex('8b0d9085ce00')
+assert b[0x24b660:0x24b666]==bytes.fromhex('a0ca96cf00c3')
+assert b[0x24b670:0x24b676]==bytes.fromhex('a0c896cf00c3')
+print("PASS EP1 window handle, loading and active-level fields")
+
+assert b[0x6683fc:0x668409]==bytes.fromhex("8b505cffd284c00f858b000000")
+assert b[0x57e449:0x57e452]==bytes.fromhex("8b505cffd284c0753a")
+assert target(0x5498c8)==0x8bfc70
+assert target(0xa68467)==0xa638a0 and target(0x546994)==0x64e020
+assert target(0x64a5a9)==0x6485e0
+assert struct.unpack_from('<II',b,0x8c7160)==(15,30)
+assert struct.unpack_from('<I',b,0x81fef8+0x30)[0]==0x64a2b0
+assert struct.unpack_from('<I',b,0x7fea30+0x14)[0]==0x546990
+assert b[0x3fa5e0:0x3fa5e4]==bytes.fromhex('8b414cc3')
+assert b[0x16eee0:0x16eee4]==bytes.fromhex('8b4150c3')
+print('PASS EP1 edge gates, native scroll constructor, viewport dimensions and render calls')
+
+assert struct.unpack_from('<I',b,0x7f699c)[0]==0x4f9680
+assert b[0xf9680:0xf969b]==bytes.fromhex('8b410c8b088b51446a006a006a006a0050ffd285c00f9dc0c20400')
+assert target(0x6485ed)==0x4e31d0
+print('PASS EP1 Direct3D device check, Present wrapper and dispatch slot')
+
+assert target(0x670ce5)==target(0x648681)==0x4df0a0
+assert b[0x248678:0x248681]==bytes.fromhex('803dec8ecf00007505')
+assert b[0x66bd3b:0x66bd47]==bytes.fromhex('8b018b40508d54241852ffd0')
+print('PASS threaded render wait and native edge delta dispatch')

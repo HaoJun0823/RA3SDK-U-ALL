@@ -28,7 +28,7 @@ struct MatchLink {
         if(!localPublished)return Waiting;
         cy::TurnQueue::Pair pair{};
         if(!link.takeTurn(pair))return link.turns.stopped?Invalid:Waiting;
-        for(unsigned i=0;i<3;++i){
+        for(unsigned i=0;i<link.seats;++i){
             const auto& input=pair.players[i];
             uint32_t expected[]={0x4550314c,nonce,link.round.seed,stamp,i};
             if(input.frame!=2||input.previous!=stamp||input.count!=5||

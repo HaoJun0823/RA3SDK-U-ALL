@@ -1,5 +1,7 @@
 # 蚩尤运行时
 
+> 当前公开预览请先阅读 [Alpha19 联机指南](alpha19.zh.md)。下文保留早期实现和测试记录。
+
 [English](runtime.md) · [文档目录](README.zh.md)
 
 ## 房间座位与局内玩家

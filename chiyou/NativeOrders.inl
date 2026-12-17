@@ -84,7 +84,7 @@ struct OrderStream {
         }
         lobby.sendTurns(GetTickCount64());
         unsigned playerCount=at<unsigned>(players,0x2c);
-        for(unsigned i=0;i<3;i++){
+        for(unsigned i=0;i<lobby.seats;i++){
             const auto& p=combined.players[i];
             if(p.count<cy::FrameAudit::header||p.words[0]!=number||p.words[1]>=16||
                p.words[1]>=playerCount||!fn<void*(__thiscall*)(void*,unsigned)>(0x8869b0)(players,p.words[1])){
@@ -93,15 +93,15 @@ struct OrderStream {
             if(!frame){roleId[i]=p.words[1];logEvent("LOGIC_SLOT_ID",roleId[i]);}
             if(roleId[i]!=p.words[1]){halt("ORDER_PLAYER_CHANGED",i);return;}
             for(unsigned j=0;j<i;j++)if(roleId[i]==roleId[j]){halt("ORDER_DUPLICATE_ID",i);return;}
-            if(i!=role)report(number,batch.words,p.words,sample&&i==(role+1)%3);
+            if(i!=role)report(number,batch.words,p.words,sample&&i==(role+1)%lobby.seats);
         }
         if(seenDiff&cy::FrameAudit::Orders){halt("ORDER_HISTORY_MISMATCH",number);return;}
         NativeQueue game{queue};
         if(!cy::Codec::mergePeers(at<cy::OrderList>(queue,0x24),role,combined,roleId,
-                                   cy::FrameAudit::header,game,received,logEvent)){
+                                   cy::FrameAudit::header,game,received,logEvent,lobby.seats)){
             halt("ORDER_DECODE_FAILED",number);return;
         }
-        if(!audit.readback(at<GameOrder*>(queue,0x24),roleId,number)){
+        if(!audit.readback(at<GameOrder*>(queue,0x24),roleId,number,lobby.seats)){
             halt("ORDER_READBACK_FAILED",number);return;
         }
         if(!(frame++%150)){

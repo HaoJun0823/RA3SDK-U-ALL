@@ -5,7 +5,7 @@
 #include <cstdint>
 namespace cy {
 struct RoomChat {
-    struct Line {uint32_t author;std::wstring text;};
+    struct Line {uint32_t author;std::wstring text;unsigned slot;};
     std::deque<Line> history;
     std::deque<std::wstring> pending;
     uint32_t sent=0,received=0;
@@ -25,15 +25,15 @@ struct RoomChat {
         }
         return printable;
     }
-    void add(uint32_t author,const std::wstring& text){
+    void add(uint32_t author,const std::wstring& text,unsigned slot=3){
         if(history.size()>=24)history.pop_front();
-        history.push_back({author,text});++revision;
+        history.push_back({author,text,slot});++revision;
     }
     void clear(){history.clear();++revision;}
     void reset(){pending.clear();sent=received=0;retry=0;clear();}
     template<class L>bool submit(L& l,const std::wstring& text){
-        if(!l.paired()||!l.serverId||(!l.hosting&&!l.joined)||l.inMatch||!valid(text)||pending.size()>=8)return false;
-        add(l.id,text);pending.push_back(text);
+        if(!l.paired()||!l.haveAudience()||l.inMatch||!valid(text)||pending.size()>=8)return false;
+        add(l.id,text,l.role);pending.push_back(text);
         if(pending.size()==1)retry=0;
         return true;
     }

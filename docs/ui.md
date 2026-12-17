@@ -1,5 +1,7 @@
 # APT menus and room chat
 
+> For the current preview see the [Alpha19 guide](alpha19.md). The notes below describe earlier implementations and test records.
+
 [简体中文](ui.zh.md) · [Guide](README.md)
 
 ## Why a visible button was insufficient

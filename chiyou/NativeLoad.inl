@@ -22,7 +22,7 @@ bool __cdecl waitForBothMaps(){
         state=levelBarrier.step(lobby,matchLink,now);
         if(levelBarrier.remote&&!shown&&state!=LevelBarrier::Invalid){
             shown=true;
-            for(int slot=0;slot<3;++slot)if(slot!=int(lobby.role)){
+            for(int slot=0;slot<int(lobby.seats);++slot)if(slot!=int(lobby.role)){
             fn<void(__cdecl*)(int,int)>(0x65ef40)(slot,100);
             logEvent("LOAD_PEER_END",slot);
             }

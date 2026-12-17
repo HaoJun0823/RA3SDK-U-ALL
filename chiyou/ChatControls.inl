@@ -37,8 +37,8 @@ void chatRead(W& w){
     unsigned n=0;
     const auto rows=lobby.chat.history;
     for(const auto& item:rows){
-        bool host=item.author&&item.author==lobby.member(0);
-        std::wstring line=item.author?(host?L"A: ":item.author==lobby.member(1)?L"B: ":L"C: "):L"";
+        bool host=item.author&&item.slot==0;
+        std::wstring line=item.author?(host?L"A: ":item.slot==1?L"B: ":L"C: "):L"";
         line+=item.text;
         publishChat(n++,line);
         w.text(colors,!item.author?"0xFFDA80":host?"0x94DFFF":"0xFFFFFF");
@@ -64,5 +64,6 @@ void chatAction(unsigned id,void* args){
 #endif
     bool ok=lobby.chat.submit(lobby,line);
     if(ok)lobby.chat.pump(lobby,GetTickCount64());
+    else if(!lobby.haveAudience())chatNotice(L"No other player is here yet.");
     logEvent(ok?"CHAT_SENT":"CHAT_REJECTED",unsigned(line.size()));
 }

@@ -1,5 +1,7 @@
 # Build and setup
 
+> For the current preview see the [Alpha19 guide](alpha19.md). The notes below describe earlier implementations and test records.
+
 [简体中文](build.zh.md) · [Guide](README.md)
 
 ## Choose a starting point

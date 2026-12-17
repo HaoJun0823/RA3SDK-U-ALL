@@ -1,5 +1,7 @@
 # 构建与准备
 
+> 当前公开预览请先阅读 [Alpha19 联机指南](alpha19.zh.md)。下文保留早期实现和测试记录。
+
 [English](build.md) · [文档目录](README.zh.md)
 
 ## 选择入口

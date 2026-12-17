@@ -1,5 +1,7 @@
 # 组件来源与许可
 
+> 当前公开预览请先阅读 [Alpha19 联机指南](alpha19.zh.md)。下文保留早期实现和测试记录。
+
 [English](components.md) · [文档目录](README.zh.md)
 
 项目自有源码采用 [GPL-3.0-only](../LICENSE)，包括运行时、启动器、九黎工具和构建脚本。预览 ZIP 附带对应源码。六个历史 C# 工程保留已有署名。早期资料见 [HaoJun0823/RA3SDK-U](https://github.com/HaoJun0823/RA3SDK-U)。

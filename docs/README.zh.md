@@ -1,4 +1,6 @@
-# Alpha16 使用与技术指南
+# Alpha19 使用与技术指南
+
+[单人、双人、三人和跨电脑联机](alpha19.zh.md)
 
 [English](README.md) · [项目首页](../README.zh.md)
 
@@ -12,3 +14,7 @@
 | 核对授权、版本和文件来源 | [组件清单](components.zh.md) |
 
 反馈问题时，优先找出三端第一次出现差异的阶段。请附版本、地图、玩家位置、复现步骤和附近几行日志，公开前删掉个人路径和玩家姓名。
+
+[Classic17 本机实验](classic.zh.md)
+
+[Display18 窗口、滚屏与画面提交](display.zh.md)

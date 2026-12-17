@@ -1,24 +1,29 @@
 # RA3SDK-U-ALL
 
-[简体中文](README.zh.md) · [Alpha16 public preview](https://github.com/HaoJun0823/RA3SDK-U-ALL/releases/tag/alpha16) · [Documentation](docs/README.md)
+[简体中文](README.zh.md) · [Download Alpha19](https://github.com/HaoJun0823/RA3SDK-U-ALL/releases/tag/alpha19) · [Documentation](docs/README.md)
 
-Build mods for **Red Alert 3 Uprising** and test a three-player skirmish on **one Windows PC**. This community project combines the **Jiuli** SDK tools with the **Chiyou** runtime. It is an experimental public preview.
+**Alpha19** is a Windows preview for Red Alert 3 Uprising. Play the original single-player skirmish or test two- and three-player network rooms. Jiuli provides the mod tools and Chiyou provides the multiplayer runtime. Earlier tools and research remain in [HaoJun0823/RA3SDK-U](https://github.com/HaoJun0823/RA3SDK-U).
 
-Earlier tools and background material remain available in [HaoJun0823/RA3SDK-U](https://github.com/HaoJun0823/RA3SDK-U). That repository remains a separate project.
+## Get started
 
-## Try a match
+1. Install the English editions of Red Alert 3 1.12 and Uprising 1.0, plus Python 3.10 or later available as `python`.
+2. Download **RA3SDK-U-ALL-Alpha19.zip** from the [release page](https://github.com/HaoJun0823/RA3SDK-U-ALL/releases/tag/alpha19). Extract it to a new writable ASCII path such as `C:\RA3U`.
+3. Run `prepare.cmd` and enter the installation folders in order. It builds local assets and verifies isolated game copies. Keep the prepared directory on your PC.
+4. Open the **out** folder and choose one entry below. Close the running game before changing modes.
 
-1. Install the English editions of Red Alert 3 1.12 and Uprising 1.0. Install Python 3.10 or later with the `python` command available.
-2. Download **RA3SDK-U-ALL-Alpha16.zip** from the [preview release](https://github.com/HaoJun0823/RA3SDK-U-ALL/releases/tag/alpha16). Extract it to a short writable ASCII path such as `C:\RA3U`.
-3. Run `prepare.cmd` and enter the two game folders when prompted. Preparation reads your local game files. Leave the original installations intact.
-4. Open `out\Start-ABC.cmd`. In each window choose **Skirmish**. A creates a game on a map with at least three starting positions. B and C join and ready up. A starts the match.
+| Entry | What to do |
+| --- | --- |
+| Start-Solo.cmd | Choose Skirmish, select an AI opponent and start. Uses the original Uprising game and UI with no LAN plugin. |
+| Start-AB.cmd | Open two local windows. A creates a room and B joins. |
+| Start-ABC.cmd | Open three local windows. Use a map with at least three starts. |
+| LAN-A.cmd, LAN-B.cmd, LAN-C.cmd | Experimental private LAN. Configure the same LAN.txt on each PC and open one seat per PC. [Setup guide](docs/alpha19.md) |
 
-Keep all three windows visible. All three participants are required. Cross-PC play, map downloads and online matchmaking are outside this preview. See [testing and troubleshooting](docs/testing.md) for known limitations.
+In network modes, **Skirmish opens the LAN lobby**. A creates the room and selects a map. Guests join and ready up, then A starts the countdown. All configured human players must be present. Keep every instance visible. Online matchmaking, map downloads and LAN AI slots are unavailable.
 
-## Build a mod or contribute
+Two and three endpoints have passed local transport tests. Multi-PC gameplay is experimental. The preview uses ordinary windows and the original frame rate. [Display research](docs/display.md) is archived separately.
 
-Start with the [Jiuli example](docs/sdk.md) or [build Chiyou from source](docs/build.md). The [runtime notes](docs/runtime.md) explain how room state reaches the simulation. The release includes the corresponding source. The two games and EA's compiler are separate prerequisites.
+## Development
 
-## License
+[Build from source](docs/build.md) · [Jiuli SDK example](docs/sdk.md) · [Runtime design](docs/runtime.md) · [Alpha19 changes and tests](docs/alpha19.md)
 
-Project code is licensed under [GNU GPL version 3 only](LICENSE). The bundled Ultimate ASI Loader retains its [MIT license](third_party/ual/LICENSE). See [component provenance](docs/components.md). This unofficial project is independent of Electronic Arts.
+Project code uses [GNU GPL version 3 only](LICENSE). The Ultimate ASI Loader retains its [MIT license](third_party/ual/LICENSE). See [component provenance](docs/components.md). This is an independent community project. The games and EA compiler are separate prerequisites.

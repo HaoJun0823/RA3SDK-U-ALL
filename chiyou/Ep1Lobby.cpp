@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // EP1 1.0, x86. The General component owns the registrations and their teardown.
 #include "Lobby.hpp"
+#include "EdgePan.hpp"
+#include "Viewport.hpp"
+#include "SampleClock.hpp"
+#include "BackBufferProbe.hpp"
 #include "OrderCodec.hpp"
 #include "FrameAudit.hpp"
 static_assert(cy::TurnQueue::capacity==cy::OrderBatch::Limit,"matching batch sizes");
@@ -83,6 +87,9 @@ void signal(unsigned code){
     send(shell,&msg);
 }
 #include "ChatControls.inl"
+#ifndef CY_HOST_TEST
+#include "WindowPan.inl"
+#endif
 void stopLobby(){
     if(lobby.hosting||lobby.joined||lobby.pending)logEvent("ROOM_EXIT_LOCAL",lobby.id);
     if(timer)KillTimer(nullptr,timer);
@@ -208,7 +215,7 @@ void CALLBACK tick(HWND,UINT,UINT_PTR key,DWORD) try {
     pendingNotice=0;
     if(changed&cy::Lobby::Settings){
         logEvent("SETUP_REVISION",lobby.version);
-        if(lobby.full()&&lobby.setup.rules.places<3)chatNotice(L"Select a map for 3 or more players.");
+        if(lobby.full()&&!lobby.enoughPlaces())chatNotice(L"Select a map for 3 or more players.");
     }
     if(changed&(cy::Lobby::Players|cy::Lobby::Settings|cy::Lobby::Countdown|cy::Lobby::Cancelled|cy::Lobby::Complete)){
         logEvent("peer_count",unsigned(lobby.peers.size()));
@@ -226,14 +233,30 @@ bool startLobby(){
     if(GetEnvironmentVariableW(L"CY_EP1_PAIR",role,8)!=1||role[0]<'A'||role[0]>'C')return false;
     uint32_t token=0;
     if(BCryptGenRandom(nullptr,reinterpret_cast<PUCHAR>(&token),4,BCRYPT_USE_SYSTEM_PREFERRED_RNG)<0||!token)return false;
-    if(!lobby.open(cy::Lobby::address(role[0]-'A'),41872,0,token))return false;
+    wchar_t requested[4]{};
+    unsigned seats=GetEnvironmentVariableW(L"CY_SEATS",requested,4)==1&&requested[0]=='2'?2:3;
+    uint32_t host[3]{};
+    for(unsigned i=0;i<seats;i++){
+        wchar_t key[]=L"CY_IPV4_A",value[24]{};
+        key[8]=wchar_t('A'+i);
+        DWORD len=GetEnvironmentVariableW(key,value,24);
+        if(!len){host[i]=cy::Lobby::address(i);continue;}
+        if(len>=24)return false;
+        wchar_t* end=nullptr;
+        host[i]=wcstoul(value,&end,10);
+        if(!end||*end||!host[i])return false;
+    }
+    if(!lobby.open(cy::Lobby::address(role[0]-'A'),41872,0,token,seats,host)){
+        logEvent("LAN_BIND_FAILED",seats);return false;
+    }
+    logEvent("LAN_SEATS",seats);
     timer=SetTimer(nullptr,0,100,tick);
     if(!timer){stopLobby();return false;}
     logEvent("LOCAL_SLOT",lobby.role);
     return true;
 }
-constexpr E queries[]={E(0x1223387fu),E(0xb91d9152u),E(0x62dcb099u),E(0x744a34c8u),E::NETWORK_SETTING_IPS,E::NETWORK_SETTING_PORT,E::NETWORK_SETTING_SENDDELAY,E::NETWORK_SETTING_TELEMETRY,E::LAN_CAN_HOST_OR_JOIN,E::LAN_GAMELIST,E::LAN_PLAYERLIST};
-constexpr E actions[]={E(0xf83b412du),E(0xe1657341u),E(0x22f2c969u),E(0x0fafaaabu),E(0x4c089954u),E(0xd47545edu),E::InitNetworkSettings,E::DefaultNetworkSettings,E::CancelNetworkSettings,E::SaveNetworkSettings,E::SetNetworkSetting,E::LanInit,E::LanShutdown,E::LanCreateGame,E::LanJoinGame};
+constexpr E queries[]={E(0x99c67986u),E(0x1223387fu),E(0xb91d9152u),E(0x62dcb099u),E(0x744a34c8u),E::NETWORK_SETTING_IPS,E::NETWORK_SETTING_PORT,E::NETWORK_SETTING_SENDDELAY,E::NETWORK_SETTING_TELEMETRY,E::LAN_CAN_HOST_OR_JOIN,E::LAN_GAMELIST,E::LAN_PLAYERLIST};
+constexpr E actions[]={E(0x26a3b40au),E(0xea278a64u),E(0xf83b412du),E(0xe1657341u),E(0x22f2c969u),E(0x0fafaaabu),E(0x4c089954u),E(0xd47545edu),E::InitNetworkSettings,E::DefaultNetworkSettings,E::CancelNetworkSettings,E::SaveNetworkSettings,E::SetNetworkSetting,E::LanInit,E::LanShutdown,E::LanCreateGame,E::LanJoinGame};
 template<size_t N>bool known(const E(&arr)[N],E e){return std::find(arr,arr+N,e)!=arr+N;}
 void __fastcall onInit(void* self,void*){
     api.init(self);
@@ -253,6 +276,9 @@ void __fastcall onInit(void* self,void*){
     if(owner==self && shell==top)return;
     if(owner&&owner!=self&&!matchLink.active)stopLobby();
     owner=self;shell=top;closing=false;
+#ifndef CY_HOST_TEST
+    startWindowPan();
+#endif
     auto obj=static_cast<unsigned char*>(self);
     for(auto id:queries)api.addQuery(obj+32,top,uint32_t(id));
     for(auto id:actions)api.addAction(obj+36,top,uint32_t(id));
@@ -275,6 +301,10 @@ void __fastcall onQuery(void* self,void*,uint32_t id,const char* label,void* arg
     logEvent("query",id);
     api.name(result,label);
     W w=api.writer;w.result=result;
+    if(id==0x99c67986u){
+        logEvent("ONLINE_PREVIEW_QUERY");
+        return;
+    }
     if(id==0x1223387fu){chatRead(w);return;}
     if(id==0xb91d9152u){w.number(result,lobby.hosting);return;}
     if(id==0x744a34c8u||id==0x62dcb099u){
@@ -291,7 +321,7 @@ void __fastcall onQuery(void* self,void*,uint32_t id,const char* label,void* arg
         
         auto enabled=w.field("ENABLED");auto state=w.field("VALUE");
         if(enabled&&state){
-            w.number(enabled,local&&lobby.applied&&lobby.full()&&lobby.setup.rules.places>=3?1:0);
+            w.number(enabled,local&&lobby.applied&&lobby.full()&&lobby.enoughPlaces()?1:0);
             w.number(state,lobby.isReady(slot));
         }
         return;
@@ -320,6 +350,7 @@ void __fastcall onAction(void* self,void*,uint32_t id,void* args) try {
     if(!known(actions,e)){api.otherAction(self,id,args);return;}
     if(!owner||self!=static_cast<char*>(owner)+36)return;
     logEvent("action",id);
+    if(id==0x26a3b40au||id==0xea278a64u){logEvent("ONLINE_PREVIEW_OFFLINE",id);return;}
     if(id==0xf83b412du||id==0xe1657341u||id==0x22f2c969u||id==0x0fafaaabu){
         if(!matchLink.active)chatAction(id,args);
         return;
@@ -327,8 +358,8 @@ void __fastcall onAction(void* self,void*,uint32_t id,void* args) try {
     if(matchLink.active&&e!=E::LanInit&&e!=E::LanShutdown)return;
     if(id==0x4c089954u||id==0xd47545edu){
         if(lobby.hosting||lobby.joined){
-            if(!lobby.full()){chatNotice(L"Waiting for all three players.");return;}
-            if(lobby.setup.rules.places<3){chatNotice(L"Select a map with at least 3 starting positions.");return;}
+            if(!lobby.full()){chatNotice(L"Waiting for the other players.");return;}
+            if(!lobby.enoughPlaces()){chatNotice(L"Select a map with at least 3 starting positions.");return;}
             bool was=lobby.localReady;
             lobby.toggleReady();
             if(was!=lobby.localReady)chatNotice(lobby.localReady?L"You are ready.":L"You are not ready.");
@@ -353,7 +384,7 @@ void __fastcall onAction(void* self,void*,uint32_t id,void* args) try {
     if(e==E::LanCreateGame){
         hostClosedUntil=0;leftFromHost=false;
         if(lobby.role){chatNotice(L"Join the game created by A.");return;}
-        if(lobby.create()){chatNotice(L"Game created. Waiting for B and C.");logEvent("ROOM_ENTER_HOST",lobby.id);pendingNotice=0x55f2;logEvent("host_advertised");}
+        if(lobby.create()){chatNotice(L"Game created. Waiting for players.");logEvent("ROOM_ENTER_HOST",lobby.id);pendingNotice=0x55f2;logEvent("host_advertised");}
         else logEvent("host_failed");
         return;
     }

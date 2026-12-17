@@ -16,9 +16,9 @@ cl /nologo /MT /EHsc /std:c++17 /utf-8 /W4 ..\chiyou\LobbyHostCheck.cpp ..\chiyo
 LobbyHostCheck.exe || exit /b 7
 popd
 set "CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
-"%CSC%" /nologo /platform:x86 /optimize+ /define:HOST /out:out\EP1-A.exe launcher\Launcher.cs || exit /b 8
-"%CSC%" /nologo /platform:x86 /optimize+ /define:CLIENT_B /out:out\EP1-B.exe launcher\Launcher.cs || exit /b 9
-"%CSC%" /nologo /platform:x86 /optimize+ /define:CLIENT_C /out:out\EP1-C.exe launcher\Launcher.cs || exit /b 10
+"%CSC%" /nologo /platform:x86 /reference:System.Windows.Forms.dll /optimize+ /define:HOST /out:out\EP1-A.exe launcher\Launcher.cs || exit /b 8
+"%CSC%" /nologo /platform:x86 /reference:System.Windows.Forms.dll /optimize+ /define:CLIENT_B /out:out\EP1-B.exe launcher\Launcher.cs || exit /b 9
+"%CSC%" /nologo /platform:x86 /reference:System.Windows.Forms.dll /optimize+ /define:CLIENT_C /out:out\EP1-C.exe launcher\Launcher.cs || exit /b 10
 copy /y third_party\ual\winmm.dll out\Assets\winmm.dll >nul || exit /b 11
-copy /y launcher\Start-ABC.cmd out\Start-ABC.cmd >nul || exit /b 12
+for %%f in (launcher\*.cmd launcher\LAN.example.txt) do copy /y "%%f" "out\%%~nxf" >nul || exit /b 12
 echo Build and loopback checks passed. Run prepare.cmd before playing.

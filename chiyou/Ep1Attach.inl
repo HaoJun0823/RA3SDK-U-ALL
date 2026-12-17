@@ -6,7 +6,7 @@ bool optIn(){
     DWORD n=GetModuleFileNameW(nullptr,exe,MAX_PATH);
     if(!n||n>=MAX_PATH||!wcsrchr(exe,L'\\')||_wcsicmp(wcsrchr(exe,L'\\')+1,L"ra3ep1_1.0.game"))return false;
     DWORD k=GetEnvironmentVariableW(L"CY_EP1_LAN_TEST",enable,32);
-    if(k!=7||wcscmp(enable,L"alpha16"))return false;
+    if(k!=7||wcscmp(enable,L"alpha19"))return false;
     DWORD a=GetEnvironmentVariableW(L"CY_EP1_LOG",logName,MAX_PATH);
     DWORD b=GetEnvironmentVariableW(L"CY_EP1_PROFILE",settingsPath,MAX_PATH);
     return a&&a<MAX_PATH&&b&&b<MAX_PATH;

@@ -1,5 +1,7 @@
 # Chiyou runtime
 
+> For the current preview see the [Alpha19 guide](alpha19.md). The notes below describe earlier implementations and test records.
+
 [简体中文](runtime.zh.md) · [Guide](README.md)
 
 ## The room and the simulation use different identities

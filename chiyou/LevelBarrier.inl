@@ -20,7 +20,7 @@ struct LevelBarrier {
         if(!remote){
             cy::TurnQueue::Pair row{};
             if(link.takeTurn(row)){
-                for(unsigned i=0;i<3;i++){
+                for(unsigned i=0;i<link.seats;i++){
                     const auto& input=row.players[i];
                     uint32_t expected[]={0x4d415031,nonce,link.setup.rules.identity,match.stamp,link.round.seed,i};
                     if(input.frame!=3||input.previous!=match.stamp||input.count!=6||

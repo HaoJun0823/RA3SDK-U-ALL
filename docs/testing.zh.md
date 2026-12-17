@@ -1,5 +1,7 @@
 # 测试记录和排错
 
+> 当前公开预览请先阅读 [Alpha19 联机指南](alpha19.zh.md)。下文保留早期实现和测试记录。
+
 [English](testing.md) · [文档目录](README.zh.md)
 
 ## 已经验证的范围

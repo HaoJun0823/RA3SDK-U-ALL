@@ -1,5 +1,7 @@
 # Component provenance
 
+> For the current preview see the [Alpha19 guide](alpha19.md). The notes below describe earlier implementations and test records.
+
 [简体中文](components.zh.md) · [Guide](README.md)
 
 The project uses [GPL-3.0-only](../LICENSE) for its own source, including the runtime, launcher, Jiuli tools and build scripts. The public ZIP carries the matching source. Existing authorship notices in the six historical C# projects are retained. Earlier materials are available from [HaoJun0823/RA3SDK-U](https://github.com/HaoJun0823/RA3SDK-U).

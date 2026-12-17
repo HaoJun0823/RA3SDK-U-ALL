@@ -79,12 +79,25 @@ def main():
         sums[name] = digest(assets/name).upper()
     (out/'bundle.sha256').write_text(''.join(f'{v}  {n}\n' for n,v in sorted(sums.items())), encoding='ascii')
     (out/'ep1.path').write_text(str(ep),encoding='ascii')
+    solo=subprocess.run([str(out/'EP1-A.exe'),'--solo','--check'],capture_output=True,timeout=40)
+    if solo.returncode or b'SOLO stock EP1' not in solo.stdout:
+        raise RuntimeError('Solo check failed: '+repr(solo.stderr))
+    actual=(out/'Solo/Solo.SkuDef').read_text('ascii').splitlines()
+    stock=(ep/'RA3EP1_english_1.0.SkuDef').read_text().splitlines()
+    expected=[l[:8]+str(ep/l[8:]) for l in stock[2:] if l.strip()]
+    assert actual==stock[:2]+expected
+    assert digest(out/'Solo/Data/ra3ep1_1.0.game')==digest(ep/'Data/ra3ep1_1.0.game')
+    assert not list((out/'Solo/Data').glob('*.asi')) and not (out/'Solo/Data/winmm.dll').exists()
+    print('PASS stock solo game, original mount order and no ASI loader')
     probe()
+    for slot in 'AB':
+        check=subprocess.run([str(out/f'EP1-{slot}.exe'),'--duo','--check'],capture_output=True,timeout=40)
+        assert check.returncode==0 and b'Seats 2 transport loopback' in check.stdout
     for slot in 'ABC':
         data=out/('Pair'+slot)/'Data'
         if digest(data/'winmm.dll') != loader or digest(data/'CYPair.asi')!=digest(assets/'CYPair.asi'):
             raise RuntimeError('Staged plugin or loader differs')
-    print('PASS six Alpha16 archives and three isolated folders')
+    print('PASS Alpha19 local UI, solo and two/three-seat launchers')
 
 
 if __name__ == '__main__':

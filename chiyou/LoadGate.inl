@@ -19,7 +19,8 @@ struct LoadGate {
         if(queued&&!paired){
             cy::TurnQueue::Pair pair{};
             if(!peer.takeTurn(pair))return false;
-            for(auto& side:pair.players){
+            for(unsigned i=0;i<peer.seats;++i){
+                auto& side=pair.players[i];
                 if(side.frame!=1||side.previous!=peer.round.check||side.count!=5||
                     memcmp(side.words,words,sizeof(words))){failed=true;return false;}
             }

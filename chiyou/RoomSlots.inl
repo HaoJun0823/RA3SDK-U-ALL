@@ -10,7 +10,7 @@ bool writePlayer(void* result,W& writer,int slot,uint32_t member){
     if(!result||slot<0||slot>=6)return false;
     wchar_t label[48]={};
     if(member)swprintf_s(label,L"%s %08X",slot==0?L"Host A":slot==1?L"Player B":L"Player C",member);
-    else wcscpy_s(label,slot<3?L"Open":L"Closed");
+    else wcscpy_s(label,slot<int(lobby.seats)?L"Open":L"Closed");
     const uint32_t status=member?6u:0u;
 #ifdef CY_HOST_TEST
     lastSlot=slot;lastMember=member;

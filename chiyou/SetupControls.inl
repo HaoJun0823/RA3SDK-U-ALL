@@ -115,6 +115,7 @@ bool readNativeSetup(Byte* data,cy::Setup& snapshot){
     if(!data||!factions())return false;
     snapshot.rules=readRules(data);
     return cy::readAllSeats(snapshot,lobby.setup,val(factions(),0x90),[&](unsigned i,cy::Choice& out){
+        if(i>=lobby.seats){out={};return true;}
         auto slot=slotData(data,int(i));
         if(!slot||val(slot,4)!=6){logEvent("START_MISSING_HUMAN",i);return false;}
         out={val(slot,0x18),val(slot,0x1c),val(slot,0x10),val(slot,0xc)};

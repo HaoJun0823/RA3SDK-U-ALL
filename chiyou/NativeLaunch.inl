@@ -68,7 +68,7 @@ bool launchNative(){
     auto seed=at<uint32_t>(data,0x4c);
     const auto finalDigest=lobby.digest(actual,seed);
     logEvent("START_RECHECK_DIGEST",finalDigest);
-    if(local!=int(lobby.role)||humans!=3||ready!=3||ai||spectators||seed!=lobby.round.seed||
+    if(local!=int(lobby.role)||humans!=int(lobby.seats)||ready!=int(lobby.seats)||ai||spectators||seed!=lobby.round.seed||
        finalDigest!=lobby.round.check){
         logEvent("START_EXPECTED_DIGEST",lobby.round.check);
         logEvent("START_RECHECK_HUMANS",humans);
