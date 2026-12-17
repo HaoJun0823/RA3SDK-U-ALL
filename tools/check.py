@@ -34,3 +34,23 @@ for path in [root/'README.md',root/'README.zh.md',*(root/'docs').glob('*.md')]:
         if not ref.startswith(('https://','#')):
             assert (path.parent/ref.split('#')[0]).exists(), (path,ref)
 print('PASS Python syntax, 251 type rows, hashes, loader identity, licensing and documentation links')
+
+import tempfile
+from repair_skirmish import backup,contaminated
+with tempfile.TemporaryDirectory() as tmp:
+    profile=Path(tmp)/'Player'
+    profile.mkdir()
+    path=profile/'Skirmish.ini'
+    clean=b'Rts:GameInfo = M=map;S=HPlayer,00000000,0,FT,:O:;\r\n'
+    room=b'Rts:GameInfo = M=map;S=HHost A ABCD1234,7F000001,41872,FT,:O:;\r\n'
+    path.write_bytes(clean)
+    assert backup(Path(tmp))==0 and path.read_bytes()==clean
+    assert not contaminated(room.replace(b'41872',b'41873'))
+    assert not contaminated(room.replace(b'7F000001',b'0A000001'))
+    assert not contaminated(room.replace(b'HHost A',b'HHuman'))
+    for i in range(2):
+        path.write_bytes(room)
+        assert backup(Path(tmp))==1 and not path.exists()
+    assert len(list(profile.glob('*.bak')))==2
+    assert all(f.read_bytes()==room for f in profile.glob('*.bak'))
+print('PASS legacy LAN profile detection and non-overwriting backups')

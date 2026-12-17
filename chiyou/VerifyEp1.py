@@ -124,3 +124,11 @@ assert target(0x670ce5)==target(0x648681)==0x4df0a0
 assert b[0x248678:0x248681]==bytes.fromhex('803dec8ecf00007505')
 assert b[0x66bd3b:0x66bd47]==bytes.fromhex('8b018b40508d54241852ffd0')
 print('PASS threaded render wait and native edge delta dispatch')
+
+assert target(0x70e15a)==0x66bea0
+assert b[0x26bee0:0x26bee7]==bytes.fromhex('6a0d68d44fc200')
+assert b[0x824fd4:0x824ff0]=='\\Skirmish.ini\0'.encode('utf-16le')
+assert target(0xac8bac)==0x655390
+assert target(0xac7f91)==target(0xacc4e3)==0x6697c0
+assert b[0x2697f5:0x2697fa]==bytes.fromhex('e926bcfeff')
+print('PASS EP1 profile suffix, load, leave and start settings paths')

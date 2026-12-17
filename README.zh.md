@@ -11,10 +11,12 @@
 3. 运行 `prepare.cmd`，依次输入两款游戏的安装根目录。程序会从本机生成资源并校验游戏副本。准备后的目录包含游戏文件，请留在本机。
 4. 打开 **out** 文件夹，按下表选择入口。切换模式前请退出正在运行的游戏。
 
+旧版玩家若遇到单人遭遇战显示客户机或无法开局，请退出所有起义窗口，运行根目录的 **Repair-Skirmish.cmd**，再启动新版。这会备份含蚩尤联机席位的遭遇战设置。
+
 | 入口 | 用法 |
 | --- | --- |
 | Start-Solo.cmd | 点击 Skirmish，选择电脑对手并开始。使用起义原版程序和界面，独立目录中没有联机插件。 |
-| Start-Versus.cmd 或 Versus-AB.cmd | 可选的起义双入口菜单，单开或双开。Versus 下的 Skirmish 进入单人设置，Network 进入大厅。仍待实机确认。 |
+| Start-Versus.cmd 或 Versus-AB.cmd | 可选的起义双入口菜单，单开或双开。Versus 下的 Skirmish 进入单人设置，Network 进入大厅。 |
 | Start-AB.cmd | 本机双开。A 建房，B 加入，两人即可准备开局。 |
 | Start-ABC.cmd | 本机三开。A 建房，B 和 C 加入，地图至少需要三个出生点。 |
 | LAN-A.cmd、LAN-B.cmd、LAN-C.cmd | 实验性跨电脑局域网。各电脑配置相同的 LAN.txt，每台选一个席位。详见[联机指南](docs/alpha19.zh.md)。 |

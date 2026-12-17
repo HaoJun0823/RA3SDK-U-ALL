@@ -36,6 +36,16 @@ Alpha16 将起义的 Skirmish 按钮改接到局域网大厅。早期 Classic �
 
 Start-Versus.cmd 打开一个主机窗口，Versus-AB.cmd 在本机双开。选择 Versus → Skirmish 测试单人设置，选择 Versus → Network 进入局域网大厅。原版单人入口 Start-Solo.cmd 仍使用没有插件的独立目录。
 
-生成器保留起义原版主界面，复用设置菜单的双选项处理方式。保留单人和挑战页面的原始编号，单独注册联机大厅与房间。启动器载入 CYVersus.big 时排除旧的 CYLan.big 与 CYRouter.big。已静态核对三档画质下的按钮文字、分支和页面注册。日志中的 NATIVE_SETUP_QUERY 与 NATIVE_LOAD_PASS 用于追踪原生设置与地图加载，lan_ready 与 ROOM_ENTER_HOST 用于追踪联机大厅与建房。实机操作仍待确认。
+生成器保留起义原版主界面，复用设置菜单的双选项处理方式。保留单人和挑战页面的原始编号，单独注册联机大厅与房间。启动器载入 CYVersus.big 时排除旧的 CYLan.big 与 CYRouter.big。已静态核对三档画质下的按钮文字、分支和页面注册。日志中的 NATIVE_SETUP_QUERY 与 NATIVE_LOAD_PASS 用于追踪原生设置与地图加载，lan_ready 与 ROOM_ENTER_HOST 用于追踪联机大厅与建房。
 
 大厅广播不再延长房间寿命。主机异常退出且退房消息丢失时，客户机在连续 6.5 秒未收到有效房间消息后清理房间。取消准备会立即停止本机倒计时。
+
+## 单人配置修复与实机验证
+
+旧版玩家若遇到单人遭遇战显示客户机或无法开局，请退出所有起义窗口，运行根目录的 **Repair-Skirmish.cmd**，再启动新版。这会备份含蚩尤联机席位的遭遇战设置。
+
+起义会在退出设置或开始比赛时写入 Skirmish.ini。旧版联机模式借用遭遇战流程，导致房间席位被保存到单人配置。Alpha19.1 将插件实例分到 CYRoom_A.ini、CYRoom_B.ini、CYRoom_C.ini，并在联机房间跳过原生席位读写。Start-Solo.cmd 继续使用原来的 Skirmish.ini。
+
+修复工具检查当前用户的起义档案，按联机席位名、回环地址和端口识别旧记录，将匹配文件改名为 Skirmish.ini.alpha19-lan.bak，已有备份会保留。下次启动由游戏生成新设置。需要还原时先退出游戏，另存新配置，再把备份改回 Skirmish.ini。还原旧记录可能再次触发故障。
+
+单人实测已通过地图加载，随后建房和退出均未把房间写回单人设置。本机双开通过倒计时、地图加载和双向操作。两端的开局摘要相同，抽样指令历史和随机状态相符，两端正常退出。

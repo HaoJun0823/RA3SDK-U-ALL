@@ -6,6 +6,7 @@ template<class T> T fn(uintptr_t va){return reinterpret_cast<T>(uintptr_t(GetMod
 template<class T> T& at(void* p,unsigned offset){return *reinterpret_cast<T*>(static_cast<Byte*>(p)+offset);}
 int& val(void* p,unsigned offset){return at<int>(p,offset);}
 void* ptr(void* p,unsigned offset){return at<void*>(p,offset);}
+#include "SkirmishProfile.inl"
 bool updating=false;
 struct Busy{Busy(){updating=true;}~Busy(){updating=false;}};
 bool room(){return !matchLink.active&&owner&&!closing&&lobby.paired()&&(lobby.hosting||lobby.joined);}
@@ -88,6 +89,7 @@ bool prepareIndex(Byte* data){
     if(ptr(data,0)!=fn<void*>(0xbfcf70)||*fn<void**>(0xcfb5e0)!=data||
        ptr(ptr(data,0),0x30)!=fn<void*>(0x67c070)||!at<unsigned char>(data,0x2c))return false;
     if(!lobby.paired()||!lobby.localAddress)return false;
+    projectedSetup=data;
     at<uint32_t>(data,0x30)=lobby.localAddress;
     return true;
 }
@@ -321,7 +323,7 @@ bool bindSetup(){
     }
     if(*fn<uintptr_t*>(0xc97324)!=uintptr_t(fn<void*>(0xacc4c0))||
        *fn<uintptr_t*>(0xc96cc0)!=uintptr_t(fn<void*>(0xac7f20)))return false;
-    if(!bindStartPredicate()||!bindMapWait()||!bindOrders())return false;
+    if(!bindSkirmishProfile()||!bindStartPredicate()||!bindMapWait()||!bindOrders())return false;
     auto start=fn<void*>(0xc96cb0);
     constexpr size_t span=0xc976e0-0xc96cb0;
     DWORD prev=0,tmp=0;

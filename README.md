@@ -11,10 +11,12 @@
 3. Run `prepare.cmd` and enter the installation folders in order. It builds local assets and verifies isolated game copies. Keep the prepared directory on your PC.
 4. Open the **out** folder and choose one entry below. Close the running game before changing modes.
 
+If an older preview left Skirmish in client mode, exit all Uprising windows and run **Repair-Skirmish.cmd** from the extracted folder. It backs up skirmish settings containing a Chiyou LAN seat.
+
 | Entry | What to do |
 | --- | --- |
 | Start-Solo.cmd | Choose Skirmish, select an AI opponent and start. Uses the original Uprising game and UI with no LAN plugin. |
-| Start-Versus.cmd or Versus-AB.cmd | Optional Uprising dropdown for one or two windows. Choose Versus → Skirmish for solo, Network for LAN. Live testing pending. |
+| Start-Versus.cmd or Versus-AB.cmd | Optional Uprising dropdown for one or two windows. Choose Versus → Skirmish for solo, Network for LAN. |
 | Start-AB.cmd | Open two local windows. A creates a room and B joins. |
 | Start-ABC.cmd | Open three local windows. Use a map with at least three starts. |
 | LAN-A.cmd, LAN-B.cmd, LAN-C.cmd | Experimental private LAN. Configure the same LAN.txt on each PC and open one seat per PC. [Setup guide](docs/alpha19.md) |

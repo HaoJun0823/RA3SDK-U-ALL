@@ -36,6 +36,16 @@ For problems compare out/Logs on all PCs. Check LAN_SEATS, LOCAL_SLOT, LAN_BIND_
 
 Start-Versus.cmd opens one host window. Versus-AB.cmd opens two windows on this PC. Select Versus → Skirmish to test the native single-player setup, or Versus → Network for the lobby. The dedicated Start-Solo.cmd continues to use a separate folder without plugins.
 
-The generator keeps the original Uprising menu and adapts its two-item Options dispatch for the Versus dropdown. It preserves the stock skirmish and challenge routes and registers LAN lobby and setup separately. The launcher mounts CYVersus.big without the conflicting CYLan.big and CYRouter.big. Three quality variants have static checks for labels, branch targets and route registration. NATIVE_SETUP_QUERY and NATIVE_LOAD_PASS distinguish native setup and map load from lan_ready and ROOM_ENTER_HOST in the logs. Live verification remains pending.
+The generator keeps the original Uprising menu and adapts its two-item Options dispatch for the Versus dropdown. It preserves the stock skirmish and challenge routes and registers LAN lobby and setup separately. The launcher mounts CYVersus.big without the conflicting CYLan.big and CYRouter.big. Three quality variants have static checks for labels, branch targets and route registration. NATIVE_SETUP_QUERY and NATIVE_LOAD_PASS distinguish native setup and map load from lan_ready and ROOM_ENTER_HOST in the logs.
 
 A presence announcement no longer refreshes the timeout for an existing room. A client that misses the host exit packet can expire its room after 6.5 seconds without valid room traffic. Cancelling readiness also stops the local countdown.
+
+## Skirmish recovery and live checks
+
+If an older preview left Skirmish in client mode, exit all Uprising windows and run **Repair-Skirmish.cmd** from the extracted folder. It backs up skirmish settings containing a Chiyou LAN seat.
+
+EP1 saves Skirmish.ini on setup exit and match start. Older LAN builds could persist room seats in that file. Alpha19.1 separates plugin instances into CYRoom_A.ini, CYRoom_B.ini and CYRoom_C.ini and skips native seat reads and writes in network rooms. Start-Solo.cmd keeps the original Skirmish.ini.
+
+The recovery tool checks local Uprising profiles for the Chiyou seat format, loopback address and port. It renames matching files to Skirmish.ini.alpha19-lan.bak, keeping earlier backups. EP1 regenerates settings on the next run. To restore a backup, close the game, move the new settings aside and rename the backup to Skirmish.ini. Restoring an old room can bring back the issue.
+
+A live solo test loaded a map. Creating and leaving a room then preserved the solo settings. A two-instance test reached countdown and map load and exchanged gameplay orders in both directions. Setup digests, sampled order histories and random states matched. Both games exited normally.
